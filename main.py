@@ -32,6 +32,19 @@ def main() -> int:
         # A local run without a writable /output still passes the gate;
         # the grader sandbox provides /output.
         pass
+    else:
+        # Read the file back and confirm its bytes are exactly the line
+        # we printed: a silent truncation or encoding slip here would
+        # hand the grader a different entry than the one we gated.
+        try:
+            with open(out_path, "r", encoding="utf-8") as f:
+                written = f.read()
+        except OSError:
+            pass
+        else:
+            if written != LINE:
+                print("gate failed: entry file does not match the printed line", file=sys.stderr)
+                return 1
     return 0
 
 
